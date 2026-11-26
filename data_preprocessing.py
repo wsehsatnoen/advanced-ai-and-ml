@@ -35,16 +35,16 @@ CALENDAR_COLS = ["d", "date", "wm_yr_wk", "wday", "month", "year", *EVENT_COLS, 
 
 def load_texas_sales(path: Path) -> pd.DataFrame:
     """Read the wide sales file, keep the three Texas stores, reshape to one row per series-day."""
-    header = pd.read_csv(path, nrows=0).columns
-    day_cols = [c for c in header if c.startswith("d_")]
-    wide = pd.read_csv(path, dtype={c: np.int16 for c in day_cols})
-    wide = wide[wide["state_id"] == "TX"].drop(columns="state_id")
-    wide[ID_COLS] = wide[ID_COLS].astype("category")
+    header = pd.read_csv(path, nrows=0).columns  # Here we are reading the header of the file, necessary for next step.
+    day_cols = [c for c in header if c.startswith("d_")] # Now we are grabbing all the day columns.
+    wide = pd.read_csv(path, dtype={c: np.int16 for c in day_cols}) # With this, we are converting all the day columns to int16.
+    wide = wide[wide["state_id"] == "TX"].drop(columns="state_id") # Then we drop everything except Texas.
+    wide[ID_COLS] = wide[ID_COLS].astype("category") # Here we are converting all the ID columns to category. Saving us memory.
 
-    long = wide.melt(id_vars=ID_COLS, value_vars=day_cols, var_name="d", value_name="sales")
-    long["d_num"] = long["d"].str.slice(2).astype(np.int16)
-    long["sales"] = long["sales"].astype(np.int16)
-    return long
+    long = wide.melt(id_vars=ID_COLS, value_vars=day_cols, var_name="d", value_name="sales") # Now we can convert to a wide table.
+    long["d_num"] = long["d"].str.slice(2).astype(np.int16) # This is grabbing the number from the column headers to add to the rows.
+    long["sales"] = long["sales"].astype(np.int16) # Then finally change it to an int16 data type.
+    return long # provide the table
 
 
 def add_calendar(df: pd.DataFrame, path: Path) -> pd.DataFrame:
