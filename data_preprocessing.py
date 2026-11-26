@@ -48,10 +48,10 @@ def load_texas_sales(path: Path) -> pd.DataFrame:
 
 
 def add_calendar(df: pd.DataFrame, path: Path) -> pd.DataFrame:
-    cal = pd.read_csv(path, usecols=CALENDAR_COLS, parse_dates=["date"])
-    out = df.merge(cal, on="d", how="left", validate="many_to_one")
-    assert out["date"].notna().all(), "some d values are missing from calendar.csv"
-    return out.drop(columns="d")
+    cal = pd.read_csv(path, usecols=CALENDAR_COLS, parse_dates=["date"]) # parse the data and create the cal
+    out = df.merge(cal, on="d", how="left", validate="many_to_one") # merge the two tables via leftjoin on d
+    assert out["date"].notna().all(), "some d values are missing from calendar.csv" # just a debugging check
+    return out.drop(columns="d") # drop the newly inserted d collumn that has the "d_1" type data
 
 
 def add_prices(df: pd.DataFrame, path: Path) -> pd.DataFrame:
