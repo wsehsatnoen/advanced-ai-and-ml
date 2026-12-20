@@ -55,7 +55,7 @@ def add_calendar(df: pd.DataFrame, path: Path) -> pd.DataFrame:
 
 
 def add_prices(df: pd.DataFrame, path: Path) -> pd.DataFrame:
-    prices = pd.read_csv(path, dtype={"sell_price": np.float32})
+    prices = pd.read_csv(path, dtype={"sell_price": np.float32}) 
     prices = prices[prices["store_id"].str.startswith("TX")]
     for col in ["store_id", "item_id"]:
         prices[col] = pd.Categorical(prices[col], categories=df[col].cat.categories)
