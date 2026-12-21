@@ -4,6 +4,11 @@ import numpy as np
 WX_COLUMNS = ["wx_tmax_anom", "wx_tmin_anom", "wx_rain", "wx_freeze", "wx_heat", "fc7_tmax_anom", "fc7_rain", "fc7_freeze", "fc7_heat"]
 HORIZON = 28
 
+STATIC_CATS = ["item_id", "dept_id", "cat_id", "store_id"]
+KNOWN_CATS = ["wday", "month", "event_name_1", "event_type_1"]
+KNOWN_REALS = ["sell_price", "snap_TX"]
+ENCODER_LENGTH = 112
+
 def load_data() -> pd.DataFrame:
     path = "./data/tx_long.parquet"
     df = pd.read_parquet(path)
@@ -21,4 +26,18 @@ def window_data(df, horizon_wx, origin):
     inside = out["d_num"] >= origin
     out.loc[inside, WX_COLUMNS] = horizon_wx.loc[out.loc[inside, "d_num"]].to_numpy()
     return out
+
+def sample_ids(df, fraction=.01, seed=42):
+    series = df[["id", "store_id", "dept_id"]].drop_duplicates()
+    return series.groupby( ["store_id", "dept_id"], observed=True ).sample(frac=fraction, random_state=seed)["id"]
+
+def prepare(df):
+    df = df.copy()
+    for col in STATIC_CATS + KNOWN_CATS + ["id"]:
+        df[col] = df[col].astype(str).astype("category")
+    df["sales"] = df["sales"].astype(np.float32)
+    df["snap_TX"] = df["snap_TX"].astype(np.float32)
+    return df
+
+
 
