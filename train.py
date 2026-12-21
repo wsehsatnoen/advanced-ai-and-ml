@@ -1,13 +1,28 @@
 import lightning.pytorch as pl
 import pandas as pd
 
-from lightning.pytorch.callbacks import EarlyStopping
+from lightning.pytorch.callbacks import EarlyStopping, ModelCheckpoint
 from pytorch_forecasting import NegativeBinomialDistributionLoss, DeepAR
 
+from baseline import WINDOWS, save_forecast, to_long
 from dataset import HORIZON, load_data, load_horizon_weather, make_datasets, prepare, sample_ids, window_data
 
+WINDOW = "CV3"
+WEATHER_RUNS = [True, False]
+SAMPLE = None
 
-def build_model(training, hidden_size=32, rnn_layers=2, dropout=0.1, learning_rate=1e-3):
+MAX_EPOCHS = 20
+BATCHES_PER_EPOCH = 1000
+BATCH_SIZE = 256
+NUM_WORKERS = 4
+
+HIDDEN_SIZE = 32
+RNN_LAYERS = 2
+DROPOUT = 0.1
+LEARNING_RATE = 1e-3
+
+
+def build_model(training, hidden_size=HIDDEN_SIZE, rnn_layers=RNN_LAYERS, dropout=DROPOUT, learning_rate=LEARNING_RATE):
     return DeepAR.from_dataset(
         training,
         learning_rate=learning_rate,
@@ -17,7 +32,8 @@ def build_model(training, hidden_size=32, rnn_layers=2, dropout=0.1, learning_ra
         loss=NegativeBinomialDistributionLoss()
     )
 
-def train(model, training, validation, max_epochs=10, batches_per_epoch=200, batch_size=256, num_workers=4):
+def train(model, training, validation, run_name, max_epochs=MAX_EPOCHS, batches_per_epoch=BATCHES_PER_EPOCH,
+          batch_size=BATCH_SIZE, num_workers=NUM_WORKERS):
     train_dataloader = training.to_dataloader(
         train = True,
         batch_size = batch_size,
@@ -29,16 +45,24 @@ def train(model, training, validation, max_epochs=10, batches_per_epoch=200, bat
         batch_size = batch_size * 4,
         num_workers = 0
     )
+    checkpoint = ModelCheckpoint(
+        dirpath="checkpoints",
+        filename=run_name,
+        monitor="val_loss",
+        mode="min",
+        save_top_k=1,
+        enable_version_counter=False,
+    )
     trainer = pl.Trainer(
         max_epochs=max_epochs,
         accelerator="auto",  # GPU on the PC, CPU on the Mac
         gradient_clip_val=0.1,
         limit_train_batches=batches_per_epoch,
-        callbacks=[EarlyStopping(monitor="val_loss", patience=3)],
+        callbacks=[EarlyStopping(monitor="val_loss", patience=3), checkpoint],
         enable_model_summary=False,
     )
     trainer.fit(model, train_dataloader, validation_dataloader)
-    return trainer
+    return DeepAR.load_from_checkpoint(checkpoint.best_model_path)
 
 def forecast_wide(model, forecast, origin):
     pred = model.predict(
@@ -51,17 +75,17 @@ def forecast_wide(model, forecast, origin):
     )
 
 if __name__ == "__main__":
-    pl.seed_everything(42)
-    origin = 1886  # CV3
+    origin = WINDOWS[WINDOW]
     df = load_data()
-    sample = sample_ids(df)
-    data = prepare(window_data(df[df["id"].isin(sample)], load_horizon_weather(), origin))
-    training, validation, forecast = make_datasets(data, origin, use_weather=True)
+    if SAMPLE:
+        df = df[df["id"].isin(sample_ids(df, SAMPLE))]
+    data = prepare(window_data(df, load_horizon_weather(), origin))
 
-    model = build_model(training)
-    train(model, training, validation, max_epochs=2, batches_per_epoch=50)  # smoke test
-    fc = forecast_wide(model, forecast, origin)
-    print(fc.shape)
-    print(fc.iloc[:3, :7].round(2))
-
-
+    for use_weather in WEATHER_RUNS:
+        pl.seed_everything(42)
+        run_name = f"deepar_{'weather' if use_weather else 'no_weather'}_{WINDOW}"
+        training, validation, forecast = make_datasets(data, origin, use_weather=use_weather)
+        model = build_model(training)
+        model = train(model, training, validation, run_name=run_name)
+        fc = forecast_wide(model, forecast, origin)
+        save_forecast([to_long(fc, run_name, WINDOW)], path=f"outputs/forecasts_{run_name}.parquet")
