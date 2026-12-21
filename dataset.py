@@ -19,7 +19,7 @@ def load_data() -> pd.DataFrame:
     return df
 
 def load_horizon_weather() -> pd.DataFrame:
-    path = "./weather_cache/tx_weather_horizon.csv"
+    path = "./weather_cache/texas_weather_horizon.csv"
     horizon = pd.read_csv(path)
     horizon["d_num"] = horizon["d_num"].str[2:].astype(int)
     return horizon.set_index("d_num")[WX_COLUMNS].astype(np.float32)
@@ -30,7 +30,7 @@ def window_data(df, horizon_wx, origin):
     out.loc[inside, WX_COLUMNS] = horizon_wx.loc[out.loc[inside, "d_num"]].to_numpy()
     return out
 
-def sample_ids(df, fraction=.01, seed=42):
+def sample_ids(df, fraction=0.1, seed=42):
     series = df[["id", "store_id", "dept_id"]].drop_duplicates()
     return series.groupby( ["store_id", "dept_id"], observed=True ).sample(frac=fraction, random_state=seed)["id"]
 
@@ -45,8 +45,8 @@ def prepare(df):
 def make_datasets(data, origin, use_weather=True):
     known_reals = KNOWN_REALS + (WX_COLUMNS if use_weather else [])
     training = TimeSeriesDataSet(
-        data[data["time_idx"] < origin - HORIZON],
-        time_idx="time_idx",
+        data[data["time_index"] < origin - HORIZON],
+        time_idx="time_index",
         target="sales",
         group_ids=["id"],
         max_encoder_length=ENCODER_LENGTH,
@@ -59,9 +59,11 @@ def make_datasets(data, origin, use_weather=True):
         target_normalizer=GroupNormalizer(groups=["id"], center=False)
     )
     validation = TimeSeriesDataSet.from_dataset(
-        training, data[data["time_idx"] < origin], predict=True, stop_randomization=True)
+        training, data[data["time_index"] < origin], predict=True, stop_randomization=True)
     forecast = TimeSeriesDataSet.from_dataset(training, data, predict=True, stop_randomization=True)
     return training, validation, forecast
+
+
 
 
 
