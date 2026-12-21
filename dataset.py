@@ -1,6 +1,9 @@
 import pandas as pd
 import numpy as np
 
+from pytorch_forecasting import TimeSeriesDataSet
+from pytorch_forecasting.data import GroupNormalizer
+
 WX_COLUMNS = ["wx_tmax_anom", "wx_tmin_anom", "wx_rain", "wx_freeze", "wx_heat", "fc7_tmax_anom", "fc7_rain", "fc7_freeze", "fc7_heat"]
 HORIZON = 28
 
@@ -38,6 +41,29 @@ def prepare(df):
     df["sales"] = df["sales"].astype(np.float32)
     df["snap_TX"] = df["snap_TX"].astype(np.float32)
     return df
+
+def make_datasets(data, origin, use_weather=True):
+    known_reals = KNOWN_REALS + (WX_COLUMNS if use_weather else [])
+    training = TimeSeriesDataSet(
+        data[data["time_idx"] < origin - HORIZON],
+        time_idx="time_idx",
+        target="sales",
+        group_ids=["id"],
+        max_encoder_length=ENCODER_LENGTH,
+        min_encoder_length=ENCODER_LENGTH // 2,
+        max_prediction_length=HORIZON,
+        static_categoricals=STATIC_CATS,
+        time_varying_known_categoricals=KNOWN_CATS,
+        time_varying_known_reals=known_reals,
+        time_varying_unknown_reals=["sales"],
+        target_normalizer=GroupNormalizer(groups=["id"], center=False)
+    )
+    validation = TimeSeriesDataSet.from_dataset(
+        training, data[data["time_idx"] < origin], predict=True, stop_randomization=True)
+    forecast = TimeSeriesDataSet.from_dataset(training, data, predict=True, stop_randomization=True)
+    return training, validation, forecast
+
+
 
 
 
