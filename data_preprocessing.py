@@ -87,7 +87,7 @@ def check(df: pd.DataFrame) -> None:
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p = argparse.ArgumentParser(description="Preprocess the M5 Texas stores into one long Parquet table.")
     p.add_argument("--m5-dir", type=Path, default=Path("m5_cache"))
     p.add_argument("--weather", type=Path, default=Path("weather_cache/texas_weather_train.csv"))
     p.add_argument("--out", type=Path, default=Path("data/tx_long.parquet"))
