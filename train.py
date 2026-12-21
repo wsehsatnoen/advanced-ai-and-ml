@@ -24,7 +24,7 @@ def train(model, training, validation, max_epochs=10, batches_per_epoch=200, bat
         num_workers = num_workers,
         persistent_workers = num_workers > 0
     )
-    validation_dataloader = training.to_dataloader(
+    validation_dataloader = validation.to_dataloader(
         train = False,
         batch_size = batch_size * 4,
         num_workers = 0
