@@ -19,7 +19,7 @@ def load_data() -> pd.DataFrame:
     return df
 
 def load_horizon_weather() -> pd.DataFrame:
-    path = "./weather_cache/texas_weather_horizon.csv"
+    path = "./data/texas_weather_horizon.csv"
     horizon = pd.read_csv(path)
     horizon["d_num"] = horizon["d"].str[2:].astype(int)
     return horizon.set_index("d_num")[WX_COLUMNS].astype(np.float32)
