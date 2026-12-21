@@ -1,7 +1,7 @@
 """B1: preprocess the M5 Texas stores into one long Parquet table.
 
-Portions of this code are generated with Claude (Opus 5.5 version), a large language model by
-Anthropic (Anthropic, 2026), on November 15, 2026. Reviewed, tested, and run by Shane Darilek.
+Portions of this code are written with the assistance of Anthropic's Claude Opus 5.5, a large language model.
+All code was reveiw and tested by myself.
 
 Pipeline:
     1. sales_train_evaluation.csv -> Texas rows only -> wide to long
