@@ -1,26 +1,3 @@
-"""B1: preprocess the M5 Texas stores into one long Parquet table.
-
-Portions of this code are written with the assistance of Anthropic's Claude Opus 5.5, a large language model.
-All code was reveiw and tested by myself.
-
-Pipeline:
-    1. sales_train_evaluation.csv -> Texas rows only -> wide to long
-    2. join calendar.csv on d        (adds date, wm_yr_wk, events, snap_TX)
-    3. join sell_prices.csv on store_id, item_id, wm_yr_wk
-    4. drop days before each series' first sale, forward-fill price gaps, events -> "none"
-    5. join observed Texas weather on date (wx_* and fc7_* only, never diag_*)
-    6. encode categoricals, downcast numerics, write Parquet
-
-Weather note: every row gets the weather from texas_weather_train.csv. Inside a CV or
-test window, the model must see the horizon file's weather instead (forecast for days
-1-7, climatology for 8-28). Which rows count as "inside the window" depends on the
-fold, so that swap happens at split time, not here.
-
-Usage:
-    python data_preprocessing.py --m5-dir m5_cache \
-        --weather weather_cache/texas_weather_train.csv --out data/tx_long.parquet
-"""
-
 import argparse
 from pathlib import Path
 
