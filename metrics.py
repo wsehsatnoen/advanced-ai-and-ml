@@ -5,9 +5,9 @@ from pathlib import Path
 
 from sklearn.metrics import accuracy_score, precision_recall_fscore_support
 
-from baseline import seasonal_naive
+from baseline import WINDOWS
 
-WINDOWS = {"CV1" : 1830, "CV2" : 1858, "CV3" : 1886, "TEST": 1914}
+SCORE_TEST = False
 LEVELS = [["total"], ["store_id"], ["cat_id"], ["dept_id"], ["store_id", "cat_id"], ["store_id", "dept_id"], ["item_id"], ["item_id", "store_id"]]
 
 def score(actual, forecast, price):
@@ -53,29 +53,47 @@ def wrmsse(sales, price, ids, forecast, origin):
 
 
 def save_scores(new: pd.DataFrame, path: str = "outputs/scores.csv") -> None:
-    """Replace this model's rows in the scores file, keep every other model's rows."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists():
         old = pd.read_csv(path)
-        old = old[~old["model"].isin(new["model"].unique())]
-        new = pd.concat([old, new], ignore_index=True)
+        key = ["model", "window"]
+        already_scored = old.set_index(key).index.isin(new.set_index(key).index)
+        new = pd.concat([old[~already_scored], new], ignore_index=True)
     new.to_csv(path, index=False)
 
-if __name__ == "__main__":
-    df = pd.read_parquet("data/tx_long.parquet",
+def load_actuals(path="data/tx_long.parquet"):
+    """Real sales, prices and each series' store/dept/cat/item, as wide tables with string ids."""
+    df = pd.read_parquet(path,
                          columns=["id", "item_id", "dept_id", "cat_id", "store_id", "d_num", "sales", "sell_price"])
+    df["id"] = df["id"].astype(str)
     sales = df.pivot(index="id", columns="d_num", values="sales")
     price = df.pivot(index="id", columns="d_num", values="sell_price")
     ids = df.drop_duplicates("id").set_index("id")[["item_id", "dept_id", "cat_id", "store_id"]].loc[sales.index]
+    return sales, price, ids
 
+def score_file(path, sales, price, ids):
+    """Score every model and window inside one saved forecast file."""
+    forecasts = pd.read_parquet(path)
     rows = []
-    for name in ["CV1", "CV2", "CV3"]:  # TEST is scored once, after tuning
-        days = range(WINDOWS[name], WINDOWS[name] + 28)
-        fc = seasonal_naive(sales, WINDOWS[name])
-        rows.append({"model": "seasonal_naive", "window": name,
-                     "wrmsse": wrmsse(sales, price, ids, fc, WINDOWS[name]),
+    for (model, window), part in forecasts.groupby(["model", "window"], observed=True):
+        if window == "TEST" and not SCORE_TEST:
+            continue  # the test window is scored once, after all tuning
+        origin = WINDOWS[window]
+        days = range(origin, origin + 28)
+        fc = part.pivot(index="id", columns="d_num", values="forecast")
+        fc.index = fc.index.astype(str)
+        rows.append({"model": model.removesuffix(f"_{window}"), "window": window,
+                     "wrmsse": wrmsse(sales, price, ids, fc, origin),
                      **score(sales[days], fc, price[days])})
+    return rows
+
+if __name__ == "__main__":
+    sales, price, ids = load_actuals()
+    rows = []
+    for path in sorted(Path("outputs").glob("forecasts_*.parquet")):
+        print(f"scoring {path}")
+        rows += score_file(path, sales, price, ids)
     results = pd.DataFrame(rows)
     print(results.round(3).to_string(index=False))
     save_scores(results)
