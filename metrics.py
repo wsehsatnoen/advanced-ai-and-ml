@@ -66,7 +66,7 @@ def load_actuals(path="data/tx_long.parquet"):
     df = pd.read_parquet(path,
                          columns=["id", "item_id", "dept_id", "cat_id", "store_id", "d_num", "sales", "sell_price"])
     df["id"] = df["id"].astype(str)
-    sales = df.pivot(index="id", columns="d_num", values="sales")
+    sales = df.pivot(index="id", columns="d_num", values="sales").astype("float32")
     price = df.pivot(index="id", columns="d_num", values="sell_price")
     ids = df.drop_duplicates("id").set_index("id")[["item_id", "dept_id", "cat_id", "store_id"]].loc[sales.index]
     return sales, price, ids
