@@ -1,3 +1,60 @@
+import pandas as pd
+import numpy as np
+
+ID_COLUMNS = ["id", "item_id", "dept_id", "cat_id", "store_id"]
+EVENT_COLUMNS = ["event_name_1", "event_type_1", "event_name_2", "event_type_2"]
+CALENDAR_COLUMNS = ["d", "date", "wm_yr_wk", "wday", "month", "year", *EVENT_COLUMNS, "snap_TX"]
+
+def load_texas_sales(path: str) -> pd.DataFrame:
+
+    # Step one: set up our panda!
+    header = pd.read_csv(path, nrows=0).columns
+    day_col = [c for c in header if c.startswith("d_")]
+
+    # Now load in the data.
+    wide_panda = pd.read_csv(path, dtype={c: np.int16 for c in day_col})
+    wide_panda = wide_panda[wide_panda["state_id"] == "TX"]
+    wide_panda.drop(columns="state_id", inplace=True)
+    wide_panda[ID_COLUMNS] = wide_panda[ID_COLUMNS].astype("category")
+
+    # Now convert to a long table using the melt function. Instead of typing everything out, we use the lists above.
+    long_panda = wide_panda.melt(id_vars=ID_COLUMNS, value_vars=day_col, var_name="d", value_name="sales")
+    long_panda["d_num"] = long_panda["d"].str.slice(2).astype(np.int16)
+    long_panda["sales"] = long_panda["sales"].astype(np.int16)
+    return long_panda
+
+def add_calendar(dataframe: pd.DataFrame, path: str) -> pd.DataFrame:
+
+    # Step one: get the calendar panda then merge.
+    cal_panda = pd.read_csv(path, usecols=CALENDAR_COLUMNS, parse_dates=["date"])
+    comb = dataframe.merge(cal_panda, on="d", how="left", validate="many_to_one")
+    return comb.drop(columns="d")
+
+def add_prices(dataframe: pd.DataFrame, path: str) -> pd.DataFrame:
+
+    # First read the csv
+    prices_panda = pd.read_csv(path, dtype={"sell_price": np.float32})
+
+    # Then filter for just texas stores
+    prices_panda = prices_panda[prices_panda["store_id"].str.startswith("TX")]
+
+    # Then make the store and item columns categorial
+    for col in ["store_id", "item_id"]:
+        prices_panda[col] = pd.Categorical(prices_panda[col], categories=dataframe[col].cat.categories)
+
+    # Join with passed DataFrame and return it.
+    output = dataframe.merge(prices_panda, on=["store_id", "item_id", "wm_yr_wk"], how="left", validate="many_to_one")
+    return output
+
+if __name__ == "__main__":
+    print("Loading Texas Sales Data")
+    sales_df = load_texas_sales("m5_cache/sales_train_evaluation.csv")
+    print("Loading Texas Calendar Data")
+    calendar_df = add_calendar(sales_df, "m5_cache/calendar.csv")
+    print("Loading Texas Prices Data")
+    prices_df = add_prices(calendar_df, "m5_cache/sell_prices.csv")
+    print("Saving Texas Data")
+    prices_df.to_parquet("data/tx_long.parquet", engine="pyarrow", index=False, compression="zstd")
 
 
 
