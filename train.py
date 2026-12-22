@@ -8,7 +8,7 @@ from baseline import WINDOWS, save_forecast, to_long
 from dataset import HORIZON, load_data, load_horizon_weather, make_datasets, prepare, sample_ids, window_data
 
 WINDOW = "CV3"
-WEATHER_RUNS = [True]
+WEATHER_RUNS = [False]
 SAMPLE = None
 
 MAX_EPOCHS = 20
