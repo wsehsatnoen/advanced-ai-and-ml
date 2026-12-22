@@ -52,7 +52,7 @@ def wrmsse(sales, price, ids, forecast, origin):
     return np.mean(level_scores)
 
 
-def save_scores(new: pd.DataFrame, path: str = "outputs/scores.csv") -> None:
+def save_scores(new: pd.DataFrame, path: str = "data/scores.csv") -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists():
@@ -63,7 +63,6 @@ def save_scores(new: pd.DataFrame, path: str = "outputs/scores.csv") -> None:
     new.to_csv(path, index=False)
 
 def load_actuals(path="data/tx_long.parquet"):
-    """Real sales, prices and each series' store/dept/cat/item, as wide tables with string ids."""
     df = pd.read_parquet(path,
                          columns=["id", "item_id", "dept_id", "cat_id", "store_id", "d_num", "sales", "sell_price"])
     df["id"] = df["id"].astype(str)
@@ -73,12 +72,11 @@ def load_actuals(path="data/tx_long.parquet"):
     return sales, price, ids
 
 def score_file(path, sales, price, ids):
-    """Score every model and window inside one saved forecast file."""
     forecasts = pd.read_parquet(path)
     rows = []
     for (model, window), part in forecasts.groupby(["model", "window"], observed=True):
         if window == "TEST" and not SCORE_TEST:
-            continue  # the test window is scored once, after all tuning
+            continue
         origin = WINDOWS[window]
         days = range(origin, origin + 28)
         fc = part.pivot(index="id", columns="d_num", values="forecast")
