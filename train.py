@@ -9,8 +9,8 @@ from pytorch_forecasting import NegativeBinomialDistributionLoss, DeepAR
 from baseline import WINDOWS, save_forecast, to_long
 from dataset import HORIZON, load_data, load_horizon_weather, make_datasets, prepare, sample_ids, window_data
 
-WINDOW = "CV3"
-WEATHER_RUNS = [True, False]
+WINDOW = "CV1"
+WEATHER_RUNS = [True]
 SAMPLE = None
 
 MAX_EPOCHS = 20
@@ -85,7 +85,7 @@ if __name__ == "__main__":
 
     for use_weather in WEATHER_RUNS:
         pl.seed_everything(42)
-        run_name = f"deepar_{'weather' if use_weather else 'no_weather'}_{WINDOW}"
+        run_name = f"deepar_{'weather' if use_weather else 'no_weather'}_{WINDOW}_no_weather_actuals"
         training, validation, forecast = make_datasets(data, origin, use_weather=use_weather)
         model = build_model(training)
         model = train(model, training, validation, run_name=run_name)
