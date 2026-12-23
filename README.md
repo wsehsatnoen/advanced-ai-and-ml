@@ -1,21 +1,18 @@
 ```mermaid
-timeline
-    title Commit history by phase
-    section Setup and approval
-        Oct 25 : initial commit
-        Oct 30 : texas_weather.py collector : Mac environment set up
-        Nov 13-15 : approval write-up becomes the README : M5 download script
-    section B1 preprocessing
-        Nov 19-26 : data_preprocessing.py builds tx_long.parquet : pycache and comments
-        Dec 20 : completed task b1
-    section B4 baseline and metrics
-        Dec 20 : seasonal naive baseline : metrics.py with WRMSSE
-    section B2 model build
-        Dec 20 : dataset.py and train.py : 10 percent smoke test passes : requirements.txt and setup.sh
-    section B3 first full runs
-        Dec 21 : scoring any saved forecast : CV3 with and without weather
-    section Data rebuild
-        Dec 22 early : preprocessing rewritten, full history : WRMSSE overflow fixed
-    section B5 CV and weather
-        Dec 22 evening : CV1 to CV3 trained : forecast-only weather (fc7) : completed b3 and b4
+gantt
+    title Build sprint, Dec 20 to 22
+    dateFormat YYYY-MM-DD HH:mm
+    axisFormat %a %H:%M
+    section B1
+        Preprocessing finished :done, 2026-12-20 16:02, 2026-12-20 17:16
+    section B4
+        Baseline and metrics :done, 2026-12-20 17:21, 2026-12-20 19:01
+    section B2
+        dataset.py, train.py, smoke test :done, 2026-12-20 19:21, 2026-12-20 22:38
+    section B3
+        First full runs and scoring :done, 2026-12-21 19:53, 2026-12-21 21:14
+    section Rebuild
+        Data rebuild, overflow fix :done, 2026-12-21 23:38, 2026-12-22 01:53
+    section B5
+        CV1 to CV3, fc7 weather :active, 2026-12-22 20:03, 2026-12-22 22:25
 ```
