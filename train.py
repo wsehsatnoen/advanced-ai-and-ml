@@ -85,7 +85,7 @@ if __name__ == "__main__":
 
     for use_weather in WEATHER_RUNS:
         pl.seed_everything(42)
-        run_name = f"deepar_{'weather' if use_weather else 'no_weather'}_{WINDOW}_no_weather_actuals"
+        run_name = f"deepar_{'fc7' if use_weather else 'no_weather'}_{WINDOW}"
         training, validation, forecast = make_datasets(data, origin, use_weather=use_weather)
         model = build_model(training)
         model = train(model, training, validation, run_name=run_name)
