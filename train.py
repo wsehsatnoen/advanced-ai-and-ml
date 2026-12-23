@@ -9,14 +9,14 @@ from pytorch_forecasting import NegativeBinomialDistributionLoss, DeepAR
 from baseline import WINDOWS, save_forecast, to_long
 from dataset import HORIZON, load_data, load_horizon_weather, make_datasets, prepare, sample_ids, window_data
 
-WINDOW = "CV1"                # then "CV2", then "CV3"
-WEATHER_RUNS = [False]         # both, back to back
-SAMPLE = None                 # all series
+WINDOW = "CV1"
+WEATHER_RUNS = [False]
+SAMPLE = None
 
 MAX_EPOCHS = 20
-BATCHES_PER_EPOCH = 500       # was 1000. Same 256K samples per epoch with 512-size batches
-BATCH_SIZE = 512              # was 256
-NUM_WORKERS = 6               # was 4, PC only (use 2 on the Mac)
+BATCHES_PER_EPOCH = 500
+BATCH_SIZE = 512
+NUM_WORKERS = 6
 
 HIDDEN_SIZE = 32
 RNN_LAYERS = 2
