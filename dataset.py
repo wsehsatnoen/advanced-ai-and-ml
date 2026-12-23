@@ -4,7 +4,7 @@ import numpy as np
 from pytorch_forecasting import TimeSeriesDataSet
 from pytorch_forecasting.data import GroupNormalizer
 
-WX_COLUMNS = ["wx_tmax_anom", "wx_tmin_anom", "wx_rain", "wx_freeze", "wx_heat", "fc7_tmax_anom", "fc7_rain", "fc7_freeze", "fc7_heat"]
+WX_COLUMNS = ["fc7_tmax_anom", "fc7_rain", "fc7_freeze", "fc7_heat"]
 HORIZON = 28
 
 STATIC_CATS = ["item_id", "dept_id", "cat_id", "store_id"]
