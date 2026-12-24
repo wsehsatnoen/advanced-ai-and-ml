@@ -4,8 +4,17 @@ import numpy as np
 from pytorch_forecasting import TimeSeriesDataSet
 from pytorch_forecasting.data import GroupNormalizer
 
-WX_COLUMNS = ["fc7_tmax_anom", "fc7_rain", "fc7_freeze", "fc7_heat"]
+OBSERVED_COLUMNS = ["wx_tmax_anom", "wx_tmin_anom", "wx_rain", "wx_freeze", "wx_heat"]
+FORECAST_COLUMNS = ["fc7_tmax_anom", "fc7_rain", "fc7_freeze", "fc7_heat"]
 HORIZON = 28
+
+WEATHER_SETS = {
+    "no_weather": [],
+    "fc7": FORECAST_COLUMNS,
+    "weather": OBSERVED_COLUMNS + FORECAST_COLUMNS,
+}
+
+WX_COLUMNS = OBSERVED_COLUMNS + FORECAST_COLUMNS
 
 STATIC_CATS = ["item_id", "dept_id", "cat_id", "store_id"]
 KNOWN_CATS = ["wday", "month", "event_name_1", "event_type_1"]
@@ -42,8 +51,8 @@ def prepare(df):
     df["snap_TX"] = df["snap_TX"].astype(np.float32)
     return df
 
-def make_datasets(data, origin, use_weather=True):
-    known_reals = KNOWN_REALS + (WX_COLUMNS if use_weather else [])
+def make_datasets(data, origin, weather="no_weather"):
+    known_reals = KNOWN_REALS + WEATHER_SETS[weather]
     training = TimeSeriesDataSet(
         data[data["time_index"] < origin - HORIZON],
         time_idx="time_index",

@@ -1,6 +1,8 @@
 import lightning.pytorch as pl
 import pandas as pd
 import torch
+from lightning.pytorch.loggers import CSVLogger
+
 torch.set_float32_matmul_precision("high")
 
 from lightning.pytorch.callbacks import EarlyStopping, ModelCheckpoint
@@ -10,8 +12,10 @@ from baseline import WINDOWS, save_forecast, to_long
 from dataset import HORIZON, load_data, load_horizon_weather, make_datasets, prepare, sample_ids, window_data
 
 WINDOW = "CV3"
-WEATHER_RUNS = [True]
-SAMPLE = None
+WEATHER = ["no_weather", "fc7", "weather"]
+SAMPLE = 0.1
+
+TAG = ""
 
 MAX_EPOCHS = 50
 BATCHES_PER_EPOCH = 500
@@ -55,6 +59,11 @@ def train(model, training, validation, run_name, max_epochs=MAX_EPOCHS, batches_
         save_top_k=1,
         enable_version_counter=False,
     )
+    logger = CSVLogger("lightning_logs", name = run_name)
+    logger.log_hyperparams({
+        "learning_rate": LEARNING_RATE, "hidden_size": HIDDEN_SIZE, "rnn_layers": RNN_LAYERS, "dropout": DROPOUT,
+        "max_epochs": max_epochs, "batches_per_epoch": batches_per_epoch, "batch_size": batch_size, "num_workers": num_workers
+    })
     trainer = pl.Trainer(
         max_epochs=max_epochs,
         accelerator="auto",  # GPU on the PC, CPU on the Mac
@@ -62,6 +71,7 @@ def train(model, training, validation, run_name, max_epochs=MAX_EPOCHS, batches_
         limit_train_batches=batches_per_epoch,
         callbacks=[EarlyStopping(monitor="val_loss", patience=3), checkpoint],
         enable_model_summary=False,
+        logger=logger
     )
     trainer.fit(model, train_dataloader, validation_dataloader)
     return DeepAR.load_from_checkpoint(checkpoint.best_model_path)
@@ -83,10 +93,10 @@ if __name__ == "__main__":
         df = df[df["id"].isin(sample_ids(df, SAMPLE))]
     data = prepare(window_data(df, load_horizon_weather(), origin))
 
-    for use_weather in WEATHER_RUNS:
+    for weather_status in WEATHER:
         pl.seed_everything(42)
-        run_name = f"deepar_{'fc7' if use_weather else 'no_weather'}_{WINDOW}"
-        training, validation, forecast = make_datasets(data, origin, use_weather=use_weather)
+        run_name = f"deepar_{weather_status}{'_' + TAG if TAG else ''}_{WINDOW}"
+        training, validation, forecast = make_datasets(data, origin, weather_status)
         model = build_model(training)
         model = train(model, training, validation, run_name=run_name)
         fc = forecast_wide(model, forecast, origin)
