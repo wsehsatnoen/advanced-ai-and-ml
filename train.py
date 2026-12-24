@@ -11,11 +11,11 @@ from pytorch_forecasting import NegativeBinomialDistributionLoss, DeepAR
 from baseline import WINDOWS, save_forecast, to_long
 from dataset import HORIZON, load_data, load_horizon_weather, make_datasets, prepare, sample_ids, window_data
 
-WINDOW = "CV3"
+WINDOW = "CV1"
 WEATHER = ["observed"]
 SAMPLE = None
 
-TAG = ""
+TAG = "obs_only"
 
 MAX_EPOCHS = 20
 BATCHES_PER_EPOCH = 500
