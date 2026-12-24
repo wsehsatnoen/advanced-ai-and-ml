@@ -13,7 +13,7 @@ from dataset import HORIZON, load_data, load_horizon_weather, make_datasets, pre
 
 WINDOW = "CV3"
 WEATHER = ["no_weather", "fc7", "weather"]
-SAMPLE = 0.1
+SAMPLE = None
 
 TAG = ""
 
