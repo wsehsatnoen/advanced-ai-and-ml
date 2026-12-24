@@ -11,7 +11,6 @@ m5_cache
 .DS_Store
 .env
 __pycache__/
-lightning_logs/
 
 checkpoints/
 outputs/
