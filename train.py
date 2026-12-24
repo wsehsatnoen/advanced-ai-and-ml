@@ -79,7 +79,8 @@ def train(model, training, validation, run_name, max_epochs=MAX_EPOCHS, batches_
 def forecast_wide(model, forecast, origin):
     pred = model.predict(
         forecast.to_dataloader(train=False, batch_size=1024, num_workers=0),
-        mode="prediction", return_index=True
+        mode="prediction", return_index=True,
+        trainer_kwargs=dict(logger=False),
     )
     return pd.DataFrame(
         pred.output.cpu().numpy(), index=pred.index["id"].astype(str),
