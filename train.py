@@ -11,13 +11,14 @@ from pytorch_forecasting import NegativeBinomialDistributionLoss, DeepAR
 from baseline import WINDOWS, save_forecast, to_long
 from dataset import HORIZON, load_data, load_horizon_weather, make_datasets, prepare, sample_ids, window_data
 
-WINDOW = "CV1"
+WINDOW = "CV3"
 WEATHER = ["observed"]
 SAMPLE = None
+SEED = 15
 
-TAG = "obs_only"
+TAG = "seed15"
 
-MAX_EPOCHS = 20
+MAX_EPOCHS = 50
 BATCHES_PER_EPOCH = 500
 BATCH_SIZE = 512
 NUM_WORKERS = 6
@@ -95,7 +96,7 @@ if __name__ == "__main__":
     data = prepare(window_data(df, load_horizon_weather(), origin))
 
     for weather_status in WEATHER:
-        pl.seed_everything(42)
+        pl.seed_everything(SEED)
         run_name = f"deepar_{weather_status}{'_' + TAG if TAG else ''}_{WINDOW}"
         training, validation, forecast = make_datasets(data, origin, weather_status)
         model = build_model(training)
