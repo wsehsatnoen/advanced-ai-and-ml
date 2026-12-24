@@ -12,12 +12,12 @@ from baseline import WINDOWS, save_forecast, to_long
 from dataset import HORIZON, load_data, load_horizon_weather, make_datasets, prepare, sample_ids, window_data
 
 WINDOW = "CV3"
-WEATHER = ["no_weather", "fc7", "weather"]
+WEATHER = ["observed"]
 SAMPLE = None
 
 TAG = ""
 
-MAX_EPOCHS = 50
+MAX_EPOCHS = 20
 BATCHES_PER_EPOCH = 500
 BATCH_SIZE = 512
 NUM_WORKERS = 6

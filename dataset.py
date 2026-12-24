@@ -11,6 +11,7 @@ HORIZON = 28
 WEATHER_SETS = {
     "no_weather": [],
     "fc7": FORECAST_COLUMNS,
+    "observed": OBSERVED_COLUMNS,
     "weather": OBSERVED_COLUMNS + FORECAST_COLUMNS,
 }
 
