@@ -1,6 +1,6 @@
 # Project history
 
-Commit map for `main`, grouped by phase. 67 commits from Oct 25 to Dec 22, 2026; 54 of them landed Dec 20 to 22.
+Commit map for `main`, grouped by phase. 82 commits from Oct 25 to Dec 24, 2026; 69 of them landed Dec 20 to 24.
 
 | Phase | Dates | Commits | Requirement |
 | --- | --- | --- | --- |
@@ -10,7 +10,9 @@ Commit map for `main`, grouped by phase. 67 commits from Oct 25 to Dec 22, 2026;
 | B2 model build | Dec 20 | 16 | B2 |
 | B3 first full runs | Dec 21 | 8 | B3 |
 | Data rebuild | Dec 21 to 22 | 9 | B1 revision |
-| B5 CV and weather | Dec 22 | 14 | B3, B4, B5 |
+| B5 CV and weather | Dec 22 | 15 | B3, B4, B5 |
+| Project documentation | Dec 22 | 3 | README and history |
+| B6 tuning and weather tests | Dec 23 to 24 | 11 | B6 |
 
 ## Setup and approval (Oct 25 to Nov 15)
 
@@ -113,5 +115,30 @@ Commit map for `main`, grouped by phase. 67 commits from Oct 25 to Dec 22, 2026;
 | 2026-12-22 22:23 | `8490072` | updated scores |
 | 2026-12-22 22:25 | `f157774` | completed b3 |
 | 2026-12-22 22:25 | `e29bc3e` | completed b4 |
+| 2026-12-22 22:57 | `59abb2a` | finish training the model via cross validation, completing B6 |
+
+## Project documentation (Dec 22)
+
+| Date | Commit | Message |
+| --- | --- | --- |
+| 2026-12-22 23:16 | `a85180f` | updated to have a mermaid on the readme to show commit mapping |
+| 2026-12-22 23:19 | `cd37def` | updated mermaid |
+| 2026-12-22 23:22 | `1ed4dfc` | made a commit history graph to show the outline of how things were completed |
+
+## B6 tuning and weather tests (Dec 23 to 24)
+
+| Date | Commit | Message |
+| --- | --- | --- |
+| 2026-12-23 19:12 | `737d7f9` | raised max epochs to 50, model seems to be stopping while it is still learning |
+| 2026-12-23 19:50 | `f89a10a` | updated for next runs, will now be able to store model stats and params |
+| 2026-12-23 19:51 | `ca8ee2d` | added the lightning logs |
+| 2026-12-23 20:10 | `298124f` | changed the logging again |
+| 2026-12-23 20:48 | `bd1d7b0` | small changes made |
+| 2026-12-23 20:58 | `951867f` | added just the climatology weather for next training |
+| 2026-12-23 21:03 | `9e02aa6` | changing the dataset a little to just do weather, no forecast |
+| 2026-12-23 21:49 | `9eae322` | trained now without forecast data |
+| 2026-12-23 23:03 | `44ad246` | trained all four datasets with new seed and 50 epochs |
+| 2026-12-24 21:08 | `6d49811` | trained with tuning the model's RNN and Hidden Size |
+| 2026-12-24 21:24 | `7ce1da1` | finished B6, deepar_observed_l3_seed15, deepar_observed_seed15, and deepar_observed_seed22 had their parameters tuned to wid |
 
 The GitLab template's own first commit (`03f9509`, May 2024) is not included.

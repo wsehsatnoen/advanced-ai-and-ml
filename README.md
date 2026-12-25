@@ -1,6 +1,6 @@
 ```mermaid
 gantt
-    title Build sprint, Dec 20 to 22
+    title Build sprint, Dec 20 to 24
     dateFormat YYYY-MM-DD HH:mm
     axisFormat %a %H:%M
     section B1
@@ -14,5 +14,10 @@ gantt
     section Rebuild
         Data rebuild, overflow fix :done, 2026-12-21 23:38, 2026-12-22 01:53
     section B5
-        CV1 to CV3, fc7 weather :active, 2026-12-22 20:03, 2026-12-22 22:25
+        CV1 to CV3, fc7 weather :done, 2026-12-22 20:03, 2026-12-22 22:57
+    section Docs
+        README and commit history :done, 2026-12-22 23:16, 2026-12-22 23:22
+    section B6
+        Logging, weather variants, new seed :done, 2026-12-23 19:12, 2026-12-23 23:03
+        Hidden size and RNN layer tuning :done, 2026-12-24 20:10, 2026-12-24 21:24
 ```
