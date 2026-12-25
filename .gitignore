@@ -13,4 +13,3 @@ m5_cache
 __pycache__/
 
 checkpoints/
-outputs/
