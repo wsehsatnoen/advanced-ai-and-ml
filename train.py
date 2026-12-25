@@ -12,19 +12,19 @@ from baseline import WINDOWS, save_forecast, to_long
 from dataset import HORIZON, load_data, load_horizon_weather, make_datasets, prepare, sample_ids, window_data
 
 WINDOW = "CV3"
-WEATHER = ["observed"]
+WEATHER = ["no_weather", "fc7", "weather"]
 SAMPLE = None
 SEED = 15
 
-TAG = "l3_seed15"
+TAG = "h64_seed15"
 
 MAX_EPOCHS = 50
 BATCHES_PER_EPOCH = 500
 BATCH_SIZE = 512
 NUM_WORKERS = 6
 
-HIDDEN_SIZE = 32
-RNN_LAYERS = 3
+HIDDEN_SIZE = 64
+RNN_LAYERS = 2
 DROPOUT = 0.1
 LEARNING_RATE = 1e-3
 
