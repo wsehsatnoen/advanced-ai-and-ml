@@ -86,7 +86,7 @@ python main.py score --help
 
 ```mermaid
 gantt
-    title Build sprint, Dec 20 to 27
+    title Building Timeline, Dec 20 to 27
     dateFormat YYYY-MM-DD HH:mm
     axisFormat %b %d
     tickInterval 1day
