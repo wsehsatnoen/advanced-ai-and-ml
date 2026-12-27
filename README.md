@@ -1,3 +1,89 @@
+# DeepAR Sales Forecasting
+
+This application trains a DeepAR model to forecast 28 days of unit sales for 3,049 products at three Texas stores, then scores it against a seasonal naive baseline.
+
+## Requirements
+
+### Hardware
+
+| Item | Requirement |
+|---|---|
+| RAM | 16 GB minimum, 32 GB recommended |
+| GPU | NVIDIA GPU recommended. It will run on a CPU, only much slower |
+| Disk space | 10 GB free |
+
+The model was trained on an NVIDIA RTX 3080 Ti (12 GB VRAM) with 32 GB of RAM.
+
+### Software
+
+| Item | Requirement |
+|---|---|
+| Operating system | Ubuntu 24.04, macOS, or Windows with WSL (Windows Subsystem for Linux) |
+| Python | 3.12 |
+| Git | Any recent version |
+| Python packages | Listed in `requirements.txt` and installed by `setup.sh` |
+
+The processed dataset is included in `data/`. Thus, no data needs to be downloaded.
+
+## Running the Application
+
+### 1. Install Python 3.12
+
+On Windows, run every command inside of WSL.
+
+```bash
+# Ubuntu or WSL
+sudo apt update && sudo apt install python3.12 python3.12-venv
+
+# macOS
+brew install python@3.12
+```
+
+### 2. Clone and set up the project
+
+```bash
+git clone <repository URL>
+cd <repository folder>
+./setup.sh
+source .venv/bin/activate
+```
+
+### 3. View the saved scores
+
+```bash
+python main.py score view
+```
+
+### 4. Train a model
+
+```bash
+python main.py train my_model full --weather observed --rnn-layers 2 --seed 42 --max-epochs 20
+```
+
+This will take roughly 15 minutes on the GPU listed above. The forecast is saved to the `outputs/` folder.
+
+For a quick test, train on 10% of the products instead. However, a sample forecast cannot be scored, so delete it before the next step.
+
+```bash
+python main.py train quick_test sample --max-epochs 1 --batches-per-epoch 10
+rm outputs/forecasts_deepar_no_weather_quick_test_CV3.parquet
+```
+
+### 5. Score the new model
+
+```bash
+python main.py score run
+```
+
+The new scores are added to `data/scores.csv`. A lower WRMSSE (weighted root mean squared scaled error) is better.
+
+### Every option
+
+```bash
+python main.py train --help
+python main.py score --help
+```
+
 ```mermaid
 gantt
     title Build sprint, Dec 20 to 27
