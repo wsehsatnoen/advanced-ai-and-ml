@@ -25,12 +25,8 @@ See every option and its choices:
     python main.py score --help
 """
 
-
 import argparse
 from pathlib import Path
-
-from metrics import score_all, view_scores
-from train import run
 
 WINDOW = "CV3"
 WEATHER = "no_weather"
@@ -47,6 +43,8 @@ DROPOUT = 0.1
 LEARNING_RATE = 1e-3
 
 def train(args):
+    from train import run
+
     """Train one model and save its 28-day forecast, unless that forecast already exists."""
     path = Path(f"outputs/forecasts_deepar_{args.weather}_{args.name}_{args.window}.parquet")
     if path.exists():
@@ -85,6 +83,8 @@ def train(args):
         LEARNING_RATE, HIDDEN_SIZE, RNN_LAYERS, DROPOUT, MAX_EPOCHS)
 
 def score(args):
+    from metrics import score_all, view_scores
+
     """Score new forecasts ("run") or show the saved scores ("view")."""
     if args.function == "run":
         score_all(args.view_amount, args.sort_by, args.ascending)
