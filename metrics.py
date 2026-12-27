@@ -7,7 +7,6 @@ from sklearn.metrics import accuracy_score, precision_recall_fscore_support
 
 from baseline import WINDOWS
 
-SCORE_TEST = False
 LEVELS = [["total"], ["store_id"], ["cat_id"], ["dept_id"], ["store_id", "cat_id"], ["store_id", "dept_id"], ["item_id"], ["item_id", "store_id"]]
 
 def score(actual, forecast, price):
@@ -75,8 +74,6 @@ def score_file(path, sales, price, ids):
     forecasts = pd.read_parquet(path)
     rows = []
     for (model, window), part in forecasts.groupby(["model", "window"], observed=True):
-        if window == "TEST" and not SCORE_TEST:
-            continue
         origin = WINDOWS[window]
         days = range(origin, origin + 28)
         fc = part.pivot(index="id", columns="d_num", values="forecast")
@@ -86,12 +83,23 @@ def score_file(path, sales, price, ids):
                      **score(sales[days], fc, price[days])})
     return rows
 
-if __name__ == "__main__":
+def score_all(view_amount=1000, sort_by="wrmsse", ascending=True):
     sales, price, ids = load_actuals()
     rows = []
+    scores = pd.read_csv("data/scores.csv")
+    scored_models = set("forecasts_" + scores["model"] + "_" + scores["window"])
+    print(f"scored models: {scored_models}")
     for path in sorted(Path("outputs").glob("forecasts_*.parquet")):
+        if path.stem in scored_models or "seasonal_naive" in path.stem:
+            continue
         print(f"scoring {path}")
         rows += score_file(path, sales, price, ids)
     results = pd.DataFrame(rows)
-    print(results.round(3).to_string(index=False))
+    if results.empty:
+        print("No forecasts to score. Run python main.py score view to see the scores")
+        exit(0)
     save_scores(results)
+    view_scores(view_amount, sort_by, ascending)
+
+def view_scores(view_amount=1000, sort_by="wrmsse", ascending=True):
+    print(pd.read_csv("data/scores.csv").sort_values(sort_by, ascending=ascending).head(view_amount))

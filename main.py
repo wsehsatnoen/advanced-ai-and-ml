@@ -1,6 +1,7 @@
 import argparse
-import sys
 from pathlib import Path
+
+from metrics import score_all, view_scores
 from train import run
 
 WINDOW = "CV3"
@@ -17,7 +18,7 @@ RNN_LAYERS = 3
 DROPOUT = 0.1
 LEARNING_RATE = 1e-3
 
-def set_params(args):
+def train(args):
 
     path = Path(f"outputs/forecasts_deepar_{args.weather}_{args.name}_{args.window}.parquet")
     if path.exists():
@@ -55,7 +56,12 @@ def set_params(args):
     run(WINDOW, WEATHER, needed_dataset, SEED, TAG, SAMPLE, BATCHES_PER_EPOCH, BATCH_SIZE, NUM_WORKERS,
         LEARNING_RATE, HIDDEN_SIZE, RNN_LAYERS, DROPOUT, MAX_EPOCHS)
 
+def score(args):
 
+    if args.function == "run":
+        score_all(args.view_amount, args.sort_by, args.ascending)
+    elif args.function == "view":
+        view_scores(args.view_amount, args.sort_by, args.ascending)
 
 def main():
     parser = argparse.ArgumentParser(description="Train the model")
@@ -75,7 +81,16 @@ def main():
     param_parser.add_argument("--rnn-layers", type=int, default=RNN_LAYERS)
     param_parser.add_argument("--dropout", type=float, default=DROPOUT)
     param_parser.add_argument("--learning-rate", type=float, default=LEARNING_RATE)
-    param_parser.set_defaults(func=set_params)
+    param_parser.set_defaults(func=train)
+
+    score_parser = sub_parsers.add_parser("score", help="score the model")
+    score_parser.add_argument("function", choices=["run", "view"])
+    score_parser.add_argument("--view-amount", type=int, default=1000)
+    score_parser.add_argument("--sort-by", choices=["wrmsse", "rmse", "mae", "units_over", "units_under",
+                                                    "units_misforecast", "dollar_impact", "accuracy", "precision",
+                                                    "recall", "f1"], default="wrmsse")
+    score_parser.add_argument("--descending", action="store_false", default=True, dest="ascending")
+    score_parser.set_defaults(func=score)
 
     args = parser.parse_args()
     args.func(args)
