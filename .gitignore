@@ -5,13 +5,13 @@
 # Don't have the data stored on git
 weather_cache
 m5_cache
+lightning_logs
+outputs
 
 # No need to have these tracked
 .idea/
 .DS_Store
 .env
 __pycache__/
-lightning_logs/
-outputs/
 
 checkpoints/
