@@ -84,9 +84,47 @@ python main.py train --help
 python main.py score --help
 ```
 
+## Section Explanations
+
+To help with grading, each requirement is explained below. The full list of commits, sorted by requirement, is in `project_history.md`.
+
+### Weather Data
+
+The weather data is collected by `texas_weather.py`, which was written by Anthropic's Claude Opus 5.5 model. The script pulls two sources for the Dallas/Fort Worth, Houston, San Antonio, and Austin airports: the observed weather from NOAA, and the 7-day forecasts that the National Weather Service issued at the time. It then averages the four airports into one Texas weather series, weighted by population, because the M5 dataset does not disclose which cities its stores are in.
+
+### B1: Data Preprocessing
+
+The script `data_preprocessing.py` filters the M5 sales data to the three Texas stores and reshapes it to one row per product, store, and day. The calendar, price, and weather data are then joined to it. Missing events are filled with "none" and missing prices are filled with 0. The result is 17.75 million rows, saved to `data/tx_long.parquet`. Categorical encoding and scaling happen later in `dataset.py`, where each series is scaled by its own sales.
+
+### B2 and B3: Building and Training the Model
+
+The model is DeepAR, a recurrent neural network that learns from all 9,147 product and store combinations at once. It reads up to 112 days of sales history and forecasts the next 28 days. I trained it with four sets of inputs: no weather, the 7-day forecast only, observed weather only, and both. Training stops early once the validation loss is no longer improving.
+
+### B4: Evaluation
+
+Because this is a forecasting problem, the main metrics are WRMSSE (weighted root mean squared scaled error) and total units mis-forecast. To provide accuracy, precision, recall, and F1, the forecasts are also scored on a yes or no question: did this product sell zero units that day?
+
+| Model | WRMSSE | Units mis-forecast | Accuracy | Precision | Recall | F1 |
+|---|---|---|---|---|---|---|
+| Seasonal naive | 0.857 | 277,870 | 0.674 | 0.724 | 0.740 | 0.732 |
+| No weather | 0.620 | 239,044 | 0.706 | 0.804 | 0.678 | 0.735 |
+| 7-day forecast | 0.606 | 241,196 | 0.702 | 0.807 | 0.665 | 0.729 |
+| Observed weather | 0.595 | 239,680 | 0.704 | 0.805 | 0.671 | 0.732 |
+| Both | 0.640 | 241,030 | 0.704 | 0.806 | 0.669 | 0.731 |
+
+All four models beat the baseline by at least 25% on WRMSSE and 13% on units. However, F1 is effectively a tie, and the differences between the four are too small to say that weather helps.
+
+### B5: Cross-Validation
+
+The scores above are averages across three 28-day windows: CV1, CV2, and CV3. Each window is forecast using only the sales that came before it. These are cross-validation scores; the final 28 days of the dataset were not scored.
+
+### B6: Hyperparameter Tuning
+
+I tuned the hidden size and the number of layers by hand on CV3. Three sizes were tested on all four sets of inputs: 2 layers with 32 units, 2 layers with 64 units, and 3 layers with 32 units. The lowest WRMSSE was 0.547, from 3 layers with both weather inputs. However, no size was best for every set of inputs, and changing only the random seed moved the score by a similar amount.
+
 ```mermaid
 gantt
-    title Building Timeline, Dec 20 to 27
+    title Build Timeline, Dec 20 to 27
     dateFormat YYYY-MM-DD HH:mm
     axisFormat %b %d
     tickInterval 1day
