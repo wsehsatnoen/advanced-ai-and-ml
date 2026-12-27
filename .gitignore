@@ -6,7 +6,6 @@
 weather_cache
 m5_cache
 lightning_logs
-outputs
 
 # No need to have these tracked
 .idea/
