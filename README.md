@@ -42,8 +42,8 @@ brew install python@3.12
 ### 2. Clone and set up the project
 
 ```bash
-git clone <repository URL>
-cd <repository folder>
+# navigate to a directory of your choice
+git clone https://gitlab.com/wgu-gitlab-environment/student-repos/sdaril2/d683-advanced-ai-and-ml.git
 ./setup.sh
 source .venv/bin/activate
 ```
