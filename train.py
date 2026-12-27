@@ -13,7 +13,6 @@ from pytorch_forecasting import NegativeBinomialDistributionLoss, DeepAR
 from baseline import WINDOWS, save_forecast, to_long
 from dataset import HORIZON, load_data, load_horizon_weather, make_datasets, prepare, sample_ids, window_data
 
-
 def build_model(training, hidden_size, rnn_layers, dropout, learning_rate):
     return DeepAR.from_dataset(
         training,
@@ -23,7 +22,6 @@ def build_model(training, hidden_size, rnn_layers, dropout, learning_rate):
         dropout=dropout,
         loss=NegativeBinomialDistributionLoss()
     )
-
 
 def train(model, training, validation, run_name, max_epochs, batches_per_epoch, batch_size, num_workers, learning_rate,
           hidden_size, rnn_layers, dropout):
