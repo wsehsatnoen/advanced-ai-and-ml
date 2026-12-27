@@ -111,5 +111,7 @@ gantt
     section Dashboard
         Streamlit trial, dropped :done, 2026-12-24 22:04, 2026-12-24 22:13
     section Submission
-        main.py, renames, help text :done, 2026-12-27 11:38, 2026-12-27 15:13
+        main.py, renames, help text :done, 2026-12-27 11:38, 2026-12-27 15:27
+    section C1 and C2
+        README requirements and instructions :done, 2026-12-27 17:15, 2026-12-27 17:25
 ```

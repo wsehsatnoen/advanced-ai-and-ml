@@ -1,6 +1,6 @@
 # Project history
 
-Commit map for `main`, grouped by phase. 100 commits from Oct 25 to Dec 27, 2026; 87 of them landed Dec 20 to 27.
+Commit map for `main`, grouped by phase. 105 commits from Oct 25 to Dec 27, 2026; 92 of them landed Dec 20 to 27.
 
 | Phase | Dates | Commits | Requirement |
 | --- | --- | --- | --- |
@@ -14,7 +14,8 @@ Commit map for `main`, grouped by phase. 100 commits from Oct 25 to Dec 27, 2026
 | Project documentation | Dec 22 | 3 | README and history |
 | B6 tuning and weather tests | Dec 23 to 25 | 14 | B6 |
 | Dashboard trial and cleanup | Dec 24 | 5 | None, dashboard dropped |
-| main.py and submission prep | Dec 27 | 10 | Submission prep |
+| main.py and submission prep | Dec 27 | 12 | Submission prep |
+| README requirements and instructions | Dec 27 | 3 | C1, C2 |
 
 ## Setup and approval (Oct 25 to Nov 15)
 
@@ -170,5 +171,15 @@ Commit map for `main`, grouped by phase. 100 commits from Oct 25 to Dec 27, 2026
 | 2026-12-27 14:48 | `c225a21` | updated the names of all the forecasts to match what their params were set to |
 | 2026-12-27 15:08 | `c6d9047` | added help text and doc to main.py |
 | 2026-12-27 15:13 | `3312c5f` | moved the imports so that pulling the help pages would load quickly |
+| 2026-12-27 15:16 | `c40d403` | updated the commit history log |
+| 2026-12-27 15:27 | `a61d870` | finished making the application user friendly |
+
+## README requirements and instructions (Dec 27)
+
+| Date | Commit | Message |
+| --- | --- | --- |
+| 2026-12-27 17:15 | `06392ed` | updated readme with instructions |
+| 2026-12-27 17:22 | `911d36e` | updated readme for correct repo |
+| 2026-12-27 17:25 | `6edb177` | finished c1 and c2, added the requirements and instructions to how to run |
 
 The GitLab template's own first commit (`03f9509`, May 2024) is not included.
