@@ -1,8 +1,9 @@
 ```mermaid
 gantt
-    title Build sprint, Dec 20 to 24
+    title Build sprint, Dec 20 to 27
     dateFormat YYYY-MM-DD HH:mm
-    axisFormat %a %H:%M
+    axisFormat %b %d
+    tickInterval 1day
     section B1
         Preprocessing finished :done, 2026-12-20 16:02, 2026-12-20 17:16
     section B4
@@ -20,4 +21,9 @@ gantt
     section B6
         Logging, weather variants, new seed :done, 2026-12-23 19:12, 2026-12-23 23:03
         Hidden size and RNN layer tuning :done, 2026-12-24 20:10, 2026-12-24 21:24
+        Final tuning on all inputs :done, 2026-12-25 08:44, 2026-12-25 10:15
+    section Dashboard
+        Streamlit trial, dropped :done, 2026-12-24 22:04, 2026-12-24 22:13
+    section Submission
+        main.py, renames, help text :done, 2026-12-27 11:38, 2026-12-27 15:13
 ```

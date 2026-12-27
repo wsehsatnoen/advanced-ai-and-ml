@@ -1,6 +1,6 @@
 # Project history
 
-Commit map for `main`, grouped by phase. 82 commits from Oct 25 to Dec 24, 2026; 69 of them landed Dec 20 to 24.
+Commit map for `main`, grouped by phase. 100 commits from Oct 25 to Dec 27, 2026; 87 of them landed Dec 20 to 27.
 
 | Phase | Dates | Commits | Requirement |
 | --- | --- | --- | --- |
@@ -12,7 +12,9 @@ Commit map for `main`, grouped by phase. 82 commits from Oct 25 to Dec 24, 2026;
 | Data rebuild | Dec 21 to 22 | 9 | B1 revision |
 | B5 CV and weather | Dec 22 | 15 | B3, B4, B5 |
 | Project documentation | Dec 22 | 3 | README and history |
-| B6 tuning and weather tests | Dec 23 to 24 | 11 | B6 |
+| B6 tuning and weather tests | Dec 23 to 25 | 14 | B6 |
+| Dashboard trial and cleanup | Dec 24 | 5 | None, dashboard dropped |
+| main.py and submission prep | Dec 27 | 10 | Submission prep |
 
 ## Setup and approval (Oct 25 to Nov 15)
 
@@ -125,7 +127,7 @@ Commit map for `main`, grouped by phase. 82 commits from Oct 25 to Dec 24, 2026;
 | 2026-12-22 23:19 | `cd37def` | updated mermaid |
 | 2026-12-22 23:22 | `1ed4dfc` | made a commit history graph to show the outline of how things were completed |
 
-## B6 tuning and weather tests (Dec 23 to 24)
+## B6 tuning and weather tests (Dec 23 to 25)
 
 | Date | Commit | Message |
 | --- | --- | --- |
@@ -140,5 +142,33 @@ Commit map for `main`, grouped by phase. 82 commits from Oct 25 to Dec 24, 2026;
 | 2026-12-23 23:03 | `44ad246` | trained all four datasets with new seed and 50 epochs |
 | 2026-12-24 21:08 | `6d49811` | trained with tuning the model's RNN and Hidden Size |
 | 2026-12-24 21:24 | `7ce1da1` | finished B6, deepar_observed_l3_seed15, deepar_observed_seed15, and deepar_observed_seed22 had their parameters tuned to wid |
+| 2026-12-25 08:44 | `6108fc3` | one last round of training. training on all data sets with model tuning |
+| 2026-12-25 09:27 | `37e8ef9` | trained all seed15's on Hidden size 64 |
+| 2026-12-25 10:15 | `c69fcf7` | finished trainging B6 |
+
+## Dashboard trial and cleanup (Dec 24)
+
+| Date | Commit | Message |
+| --- | --- | --- |
+| 2026-12-24 21:27 | `efa8911` | updated git map |
+| 2026-12-24 22:04 | `a6f0b2b` | added the streamlit dashboard |
+| 2026-12-24 22:06 | `d069a6c` | moving outputs to the git repo |
+| 2026-12-24 22:13 | `e770c76` | decided not to do streamlit dashboard |
+| 2026-12-24 22:15 | `f2d8317` | removed the duplicate scores.csv |
+
+## main.py and submission prep (Dec 27)
+
+| Date | Commit | Message |
+| --- | --- | --- |
+| 2026-12-27 11:38 | `0d86f39` | prepping to submit, building a main.py |
+| 2026-12-27 12:57 | `f1db9b9` | added params and argparsers to main.py, tested and initially works |
+| 2026-12-27 13:13 | `9acb5ba` | updated .gitignore to removed the outputs and lightning logs |
+| 2026-12-27 13:14 | `da4c3eb` | udpated gitignore again |
+| 2026-12-27 13:19 | `b818c0b` | keeping the outputs |
+| 2026-12-27 13:20 | `95e514b` | removed lightning logs on repo |
+| 2026-12-27 14:27 | `3bb18c5` | added the scoring argparse commands for main.py |
+| 2026-12-27 14:48 | `c225a21` | updated the names of all the forecasts to match what their params were set to |
+| 2026-12-27 15:08 | `c6d9047` | added help text and doc to main.py |
+| 2026-12-27 15:13 | `3312c5f` | moved the imports so that pulling the help pages would load quickly |
 
 The GitLab template's own first commit (`03f9509`, May 2024) is not included.
