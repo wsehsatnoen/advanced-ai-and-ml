@@ -92,6 +92,7 @@ To help with grading, each requirement is explained below. The full list of comm
 
 The weather data is collected by `texas_weather.py`, which was written by Anthropic's Claude Opus 5.5 model. The script pulls two sources for the Dallas/Fort Worth, Houston, San Antonio, and Austin airports: the observed weather from NOAA, and the 7-day forecasts that the National Weather Service issued at the time. It then averages the four airports into one Texas weather series, weighted by population, because the M5 dataset does not disclose which cities its stores are in.
 
+Source: Anthropic. (2026). Claude (Opus 5.5, Opus 5.6) [Large language model]. https://claude.ai
 ### B1: Data Preprocessing
 
 The script `data_preprocessing.py` filters the M5 sales data to the three Texas stores and reshapes it to one row per product, store, and day. The calendar, price, and weather data are then joined to it. Missing events are filled with "none" and missing prices are filled with 0. The result is 17.75 million rows, saved to `data/tx_long.parquet`. Categorical encoding and scaling happen later in `dataset.py`, where each series is scaled by its own sales.
